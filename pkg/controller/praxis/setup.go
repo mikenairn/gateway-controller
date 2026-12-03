@@ -30,7 +30,10 @@ func AddToScheme(scheme *runtime.Scheme) error {
 // installed separately.
 //
 // Correctness does not depend on how the caller configured the manager: the
-// reconcilers read live where it matters.
+// reconcilers read live where it matters. See docs/PRAXIS_CORE_IMPORT.md
+// for the cache and client options that reduce this controller's
+// footprint, which this function cannot apply because the manager is
+// already built by the time it is called.
 func AddToManager(mgr ctrl.Manager, _ Options) error {
 	if err := (&ProxyReconciler{
 		Client:    mgr.GetClient(),
