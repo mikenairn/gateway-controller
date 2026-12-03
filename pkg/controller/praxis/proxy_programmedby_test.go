@@ -76,7 +76,7 @@ func programmedByTestReconciler(t *testing.T, objects ...client.Object) (*ProxyR
 	cl := proxyTestClientBuilder(scheme).
 		WithObjects(objects...).
 		Build()
-	return &ProxyReconciler{Client: cl, Scheme: scheme}, cl
+	return &ProxyReconciler{Client: cl, APIReader: cl, Scheme: scheme}, cl
 }
 
 func getProgrammedByTestPolicy(t *testing.T, ctx context.Context, cl client.Client, key types.NamespacedName) *praxisv1alpha1.Policy {
@@ -256,7 +256,7 @@ func policyDeletedMidReconcile(t *testing.T, objects ...client.Object) *ProxyRec
 			},
 		}).
 		Build()
-	return &ProxyReconciler{Client: cl, Scheme: scheme}
+	return &ProxyReconciler{Client: cl, APIReader: cl, Scheme: scheme}
 }
 
 func TestReconcilePolicyProgrammedByIgnoresPolicyDeletedAfterList(t *testing.T) {
@@ -426,7 +426,7 @@ func TestReconcilePolicyProgrammedByContinuesRemainingBookkeeping(t *testing.T) 
 			},
 		}).
 		Build()
-	r := &ProxyReconciler{Client: cl, Scheme: scheme}
+	r := &ProxyReconciler{Client: cl, APIReader: cl, Scheme: scheme}
 
 	proxy := programmedByTestProxy("policy-a")
 	err := r.reconcilePolicyProgrammedBy(ctx, proxy, renderedFor(referenced))
@@ -485,7 +485,7 @@ func TestPolicyStatusPatchConflictsWithConcurrentProgrammedWrite(t *testing.T) {
 			) error {
 				if !injected {
 					injected = true
-					proxyReconciler := &ProxyReconciler{Client: c, Scheme: scheme}
+					proxyReconciler := &ProxyReconciler{Client: c, APIReader: c, Scheme: scheme}
 					if err := proxyReconciler.recordProxyOnPolicy(ctx,
 						types.NamespacedName{Namespace: "default", Name: policy.Name}, "default/gw",
 						renderedPolicy{Generation: policy.Generation, UID: policy.UID}); err != nil {
@@ -686,7 +686,7 @@ func TestMapPolicyUpdateToProxies(t *testing.T) {
 				WithIndex(&praxisv1alpha1.Proxy{}, IndexPolicyRef, extractPolicyRefs).
 				WithObjects(seed...).
 				Build()
-			r := &ProxyReconciler{Client: cl, Scheme: scheme}
+			r := &ProxyReconciler{Client: cl, APIReader: cl, Scheme: scheme}
 
 			got := r.mapPolicyUpdateToProxies(ctx, test.oldPolicy, test.newPolicy)
 			var gotProxies []types.NamespacedName
