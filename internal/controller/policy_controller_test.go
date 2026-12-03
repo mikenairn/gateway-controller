@@ -7,7 +7,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
 
-	proxyv1alpha1 "github.com/praxis-proxy/gateway-controller/api/proxy/v1alpha1"
+	praxisv1alpha1 "github.com/praxis-proxy/gateway-controller/api/praxis/v1alpha1"
 )
 
 func TestMapProxyToPolicies(t *testing.T) {
@@ -17,33 +17,33 @@ func TestMapProxyToPolicies(t *testing.T) {
 
 	tests := []struct {
 		name     string
-		proxy    *proxyv1alpha1.Proxy
+		proxy    *praxisv1alpha1.Proxy
 		wantKeys []types.NamespacedName
 	}{
 		{
 			name: "two different policy refs produce two requests",
-			proxy: &proxyv1alpha1.Proxy{
+			proxy: &praxisv1alpha1.Proxy{
 				ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
-				Spec: proxyv1alpha1.ProxySpec{
-					FilterChains: []proxyv1alpha1.ProxyFilterChain{
+				Spec: praxisv1alpha1.ProxySpec{
+					FilterChains: []praxisv1alpha1.ProxyFilterChain{
 						{
 							Name: "chain-a",
-							Filters: []proxyv1alpha1.PraxisFilterEntry{{
+							Filters: []praxisv1alpha1.PraxisFilterEntry{{
 								Name: "f1",
-								Ref: &proxyv1alpha1.PraxisFilterReference{
-									Group: proxyv1alpha1.PraxisGroup,
-									Kind:  proxyv1alpha1.PolicyKind,
+								Ref: &praxisv1alpha1.PraxisFilterReference{
+									Group: praxisv1alpha1.PraxisGroup,
+									Kind:  praxisv1alpha1.PolicyKind,
 									Name:  "policy-a",
 								},
 							}},
 						},
 						{
 							Name: "chain-b",
-							Filters: []proxyv1alpha1.PraxisFilterEntry{{
+							Filters: []praxisv1alpha1.PraxisFilterEntry{{
 								Name: "f2",
-								Ref: &proxyv1alpha1.PraxisFilterReference{
-									Group: proxyv1alpha1.PraxisGroup,
-									Kind:  proxyv1alpha1.PolicyKind,
+								Ref: &praxisv1alpha1.PraxisFilterReference{
+									Group: praxisv1alpha1.PraxisGroup,
+									Kind:  praxisv1alpha1.PolicyKind,
 									Name:  "policy-b",
 								},
 							}},
@@ -58,15 +58,15 @@ func TestMapProxyToPolicies(t *testing.T) {
 		},
 		{
 			name: "no policy refs returns empty slice",
-			proxy: &proxyv1alpha1.Proxy{
+			proxy: &praxisv1alpha1.Proxy{
 				ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
-				Spec: proxyv1alpha1.ProxySpec{
-					FilterChains: []proxyv1alpha1.ProxyFilterChain{
+				Spec: praxisv1alpha1.ProxySpec{
+					FilterChains: []praxisv1alpha1.ProxyFilterChain{
 						{
 							Name: "chain",
-							Filters: []proxyv1alpha1.PraxisFilterEntry{{
+							Filters: []praxisv1alpha1.PraxisFilterEntry{{
 								Name: "f1",
-								InlineFilter: &proxyv1alpha1.PraxisInlineFilter{
+								InlineFilter: &praxisv1alpha1.PraxisInlineFilter{
 									Type: "rate_limit",
 								},
 							}},
@@ -78,28 +78,28 @@ func TestMapProxyToPolicies(t *testing.T) {
 		},
 		{
 			name: "duplicate policy ref across chains produces one request",
-			proxy: &proxyv1alpha1.Proxy{
+			proxy: &praxisv1alpha1.Proxy{
 				ObjectMeta: metav1.ObjectMeta{Namespace: "default"},
-				Spec: proxyv1alpha1.ProxySpec{
-					FilterChains: []proxyv1alpha1.ProxyFilterChain{
+				Spec: praxisv1alpha1.ProxySpec{
+					FilterChains: []praxisv1alpha1.ProxyFilterChain{
 						{
 							Name: "chain-a",
-							Filters: []proxyv1alpha1.PraxisFilterEntry{{
+							Filters: []praxisv1alpha1.PraxisFilterEntry{{
 								Name: "f1",
-								Ref: &proxyv1alpha1.PraxisFilterReference{
-									Group: proxyv1alpha1.PraxisGroup,
-									Kind:  proxyv1alpha1.PolicyKind,
+								Ref: &praxisv1alpha1.PraxisFilterReference{
+									Group: praxisv1alpha1.PraxisGroup,
+									Kind:  praxisv1alpha1.PolicyKind,
 									Name:  "same-policy",
 								},
 							}},
 						},
 						{
 							Name: "chain-b",
-							Filters: []proxyv1alpha1.PraxisFilterEntry{{
+							Filters: []praxisv1alpha1.PraxisFilterEntry{{
 								Name: "f2",
-								Ref: &proxyv1alpha1.PraxisFilterReference{
-									Group: proxyv1alpha1.PraxisGroup,
-									Kind:  proxyv1alpha1.PolicyKind,
+								Ref: &praxisv1alpha1.PraxisFilterReference{
+									Group: praxisv1alpha1.PraxisGroup,
+									Kind:  praxisv1alpha1.PolicyKind,
 									Name:  "same-policy",
 								},
 							}},
