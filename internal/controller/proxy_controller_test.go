@@ -60,12 +60,12 @@ func guardTestProxy() *praxisv1alpha1.Proxy {
 			Image: "ghcr.io/praxis-proxy/praxis:latest",
 			FilterChains: []praxisv1alpha1.ProxyFilterChain{{
 				Name: "main",
-				Filters: []praxisv1alpha1.PraxisFilterEntry{{
+				Filters: []praxisv1alpha1.FilterEntry{{
 					Name:         "rl",
-					InlineFilter: &praxisv1alpha1.PraxisInlineFilter{Type: "rate_limit"},
+					InlineFilter: &praxisv1alpha1.InlineFilter{Type: "rate_limit"},
 				}},
 			}},
-			Listeners: []praxisv1alpha1.PraxisListener{{
+			Listeners: []praxisv1alpha1.Listener{{
 				Name:         "http",
 				Port:         8080,
 				FilterChains: []string{"main"},
@@ -602,8 +602,8 @@ func TestReconcileProxy_UnresolvedReferences(t *testing.T) {
 	scheme := proxyTestScheme(t)
 
 	proxy := guardTestProxy()
-	proxy.Spec.Listeners[0].TLS = &praxisv1alpha1.PraxisListenerTLS{
-		CertificateRef: praxisv1alpha1.PraxisLocalReference{Name: "gw-cert"},
+	proxy.Spec.Listeners[0].TLS = &praxisv1alpha1.ListenerTLS{
+		CertificateRef: praxisv1alpha1.LocalReference{Name: "gw-cert"},
 	}
 
 	cl := proxyTestClientBuilder(scheme).
@@ -680,9 +680,9 @@ func TestReconcileProxy_UnresolvedReferencesBoundsMessage(t *testing.T) {
 	scheme := proxyTestScheme(t)
 
 	proxy := guardTestProxy()
-	proxy.Spec.SecretEnv = []praxisv1alpha1.PraxisSecretEnv{{
+	proxy.Spec.SecretEnv = []praxisv1alpha1.SecretEnv{{
 		Name:      strings.Repeat("e", maxConditionMessageLen),
-		SecretRef: praxisv1alpha1.PraxisSecretKeyRef{Name: "missing", Key: "api_key"},
+		SecretRef: praxisv1alpha1.SecretKeyRef{Name: "missing", Key: "api_key"},
 	}}
 
 	cl := proxyTestClientBuilder(scheme).
@@ -717,12 +717,12 @@ func TestResolveReferences(t *testing.T) {
 
 	ctx := context.Background()
 	scheme := proxyTestScheme(t)
-	tlsListener := func(secret string) praxisv1alpha1.PraxisListener {
-		return praxisv1alpha1.PraxisListener{
+	tlsListener := func(secret string) praxisv1alpha1.Listener {
+		return praxisv1alpha1.Listener{
 			Name:         "https",
 			Port:         8443,
 			FilterChains: []string{"main"},
-			TLS:          &praxisv1alpha1.PraxisListenerTLS{CertificateRef: praxisv1alpha1.PraxisLocalReference{Name: secret}},
+			TLS:          &praxisv1alpha1.ListenerTLS{CertificateRef: praxisv1alpha1.LocalReference{Name: secret}},
 		}
 	}
 	certSecret := func(name string, keys ...string) *corev1.Secret {
@@ -747,8 +747,8 @@ func TestResolveReferences(t *testing.T) {
 			name: "missing TLS certificate secret",
 			proxy: func() *praxisv1alpha1.Proxy {
 				proxy := guardTestProxy()
-				proxy.Spec.Listeners[0].TLS = &praxisv1alpha1.PraxisListenerTLS{
-					CertificateRef: praxisv1alpha1.PraxisLocalReference{Name: "missing-cert"},
+				proxy.Spec.Listeners[0].TLS = &praxisv1alpha1.ListenerTLS{
+					CertificateRef: praxisv1alpha1.LocalReference{Name: "missing-cert"},
 				}
 				return proxy
 			}(),
@@ -777,9 +777,9 @@ func TestResolveReferences(t *testing.T) {
 			name: "missing secretEnv secret",
 			proxy: func() *praxisv1alpha1.Proxy {
 				proxy := guardTestProxy()
-				proxy.Spec.SecretEnv = []praxisv1alpha1.PraxisSecretEnv{{
+				proxy.Spec.SecretEnv = []praxisv1alpha1.SecretEnv{{
 					Name:      "API_KEY",
-					SecretRef: praxisv1alpha1.PraxisSecretKeyRef{Name: "api-creds", Key: "api_key"},
+					SecretRef: praxisv1alpha1.SecretKeyRef{Name: "api-creds", Key: "api_key"},
 				}}
 				return proxy
 			}(),
@@ -789,9 +789,9 @@ func TestResolveReferences(t *testing.T) {
 			name: "secretEnv secret lacking the key",
 			proxy: func() *praxisv1alpha1.Proxy {
 				proxy := guardTestProxy()
-				proxy.Spec.SecretEnv = []praxisv1alpha1.PraxisSecretEnv{{
+				proxy.Spec.SecretEnv = []praxisv1alpha1.SecretEnv{{
 					Name:      "API_KEY",
-					SecretRef: praxisv1alpha1.PraxisSecretKeyRef{Name: "api-creds", Key: "api_key"},
+					SecretRef: praxisv1alpha1.SecretKeyRef{Name: "api-creds", Key: "api_key"},
 				}}
 				return proxy
 			}(),
@@ -802,9 +802,9 @@ func TestResolveReferences(t *testing.T) {
 			name: "complete secretEnv secret resolves",
 			proxy: func() *praxisv1alpha1.Proxy {
 				proxy := guardTestProxy()
-				proxy.Spec.SecretEnv = []praxisv1alpha1.PraxisSecretEnv{{
+				proxy.Spec.SecretEnv = []praxisv1alpha1.SecretEnv{{
 					Name:      "API_KEY",
-					SecretRef: praxisv1alpha1.PraxisSecretKeyRef{Name: "api-creds", Key: "api_key"},
+					SecretRef: praxisv1alpha1.SecretKeyRef{Name: "api-creds", Key: "api_key"},
 				}}
 				return proxy
 			}(),
@@ -815,9 +815,9 @@ func TestResolveReferences(t *testing.T) {
 			proxy: func() *praxisv1alpha1.Proxy {
 				proxy := guardTestProxy()
 				proxy.Spec.Listeners[0] = tlsListener("missing-cert")
-				proxy.Spec.SecretEnv = []praxisv1alpha1.PraxisSecretEnv{{
+				proxy.Spec.SecretEnv = []praxisv1alpha1.SecretEnv{{
 					Name:      "API_KEY",
-					SecretRef: praxisv1alpha1.PraxisSecretKeyRef{Name: "api-creds", Key: "api_key"},
+					SecretRef: praxisv1alpha1.SecretKeyRef{Name: "api-creds", Key: "api_key"},
 				}}
 				return proxy
 			}(),
@@ -879,7 +879,7 @@ func TestBuildPodTemplate_ReadinessProbe(t *testing.T) {
 		proxy := guardTestProxy()
 		dualStack := "::"
 		proxy.Spec.Listeners[0].BindAddress = &dualStack
-		proxy.Spec.Listeners = append(proxy.Spec.Listeners, praxisv1alpha1.PraxisListener{
+		proxy.Spec.Listeners = append(proxy.Spec.Listeners, praxisv1alpha1.Listener{
 			Name:         "health",
 			Port:         8081,
 			FilterChains: []string{"main"},
@@ -905,7 +905,7 @@ func TestBuildPodTemplate_ReadinessProbe(t *testing.T) {
 		dualStack := "::"
 		proxy := guardTestProxy()
 		proxy.Spec.Listeners[0].BindAddress = &loopback
-		proxy.Spec.Listeners = append(proxy.Spec.Listeners, praxisv1alpha1.PraxisListener{
+		proxy.Spec.Listeners = append(proxy.Spec.Listeners, praxisv1alpha1.Listener{
 			Name:         "public",
 			Port:         8081,
 			BindAddress:  &dualStack,
